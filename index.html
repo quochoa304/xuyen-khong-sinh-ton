@@ -125,14 +125,15 @@ dialog img{max-width:96vw;max-height:84dvh;box-shadow:0 0 0 5px #7d1f1a}
 dialog p{position:absolute;bottom:3dvh;left:0;right:0;margin:auto;text-align:center}
 dialog button{position:absolute;width:52px;height:52px;border:0;border-radius:3px;background:var(--red);font-size:24px;z-index:1}
 #dong-lai{top:14px;right:14px}#truoc{left:14px;top:calc(50% - 26px)}#sau{right:14px;top:calc(50% - 26px)}
-@media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){
-.play .fr img,.story .fr video{animation:z linear both;animation-timeline:view()}@keyframes z{from{transform:scale(1.07)}60%,to{transform:none}}
-.last>img{animation:d linear both;animation-timeline:view()}@keyframes d{from{transform:scale(1.14)}to{transform:none}}}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+#dong{flex:none;width:44px;height:44px;border:0;border-radius:3px;background:#fdf3dc26;display:grid;place-items:center}#dong:hover{background:#fdf3dc44}#dong svg{width:18px;height:18px;fill:currentColor}
+@supports(animation-timeline:view()){
+html:not(.tinh) :is(.play .fr img,.story .fr video){animation:z linear both;animation-timeline:view()}@keyframes z{from{transform:scale(1.07)}60%,to{transform:none}}
+html:not(.tinh) .last>img{animation:d linear both;animation-timeline:view()}@keyframes d{from{transform:scale(1.14)}to{transform:none}}}
+.tinh,.tinh *{transition:none!important;scroll-behavior:auto!important}
 </style>
 </head>
 <body>
-<nav id="nav"><b><a href="#dau">Xuyên Không Sinh Tồn</a></b><a href="#choi">Lối chơi</a><a href="#the-gioi">Thế giới</a><a href="#nguoi">Nhân vật</a><a href="#anh">Hình ảnh</a><a href="#hanh-trinh">Hành trình</a></nav>
+<nav id="nav"><b><a href="#dau">Xuyên Không Sinh Tồn</a></b><a href="#choi">Lối chơi</a><a href="#the-gioi">Thế giới</a><a href="#nguoi">Nhân vật</a><a href="#anh">Hình ảnh</a><a href="#hanh-trinh">Hành trình</a><button id="dong"></button></nav>
 
 <header id="dau">
   <video poster="img/hero.webp" src="img/hero.mp4" autoplay muted loop playsinline aria-label="Quảng trường huyện thành trong đêm hội hoa đăng, quay trong game"></video>
@@ -213,7 +214,9 @@ dialog button{position:absolute;width:52px;height:52px;border:0;border-radius:3p
 // Dán đường dẫn tải game vào đây, các nút "Tải game" sẽ tự hiện ra.
 const LINK_TAI = '';
 
-const $ = i => document.getElementById(i), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $ = i => document.getElementById(i), nho = { doc() { try { return localStorage.getItem('tinh'); } catch { return null; } }, ghi(v) { try { localStorage.setItem('tinh', v); } catch {} } };
+// Windows tự báo "giảm chuyển động" khi mở qua Remote Desktop, nên trang luôn chạy hiệu ứng và để người xem tự tắt bằng nút trên thanh menu.
+let calm = nho.doc() === '1';
 const PLAY = [
   ['ui-thoai', 'Sống sót đã', 'Đói, khát, mệt đều có thật. Uống nước sông, hái quả dại, nhận việc ở bảng cáo thị, câu cá kiếm thêm. Làm quen với dân làng, vì chính họ sẽ mở lối cho bạn.', 'Trò chuyện với trưởng thôn Lý Đức Thọ'],
   ['ui-phat-minh', 'Phát minh từ chuyện khó của người khác', 'Không có nút nào mở khóa công thức ngay. Bạn nghe người ta than phiền, ghi ý tưởng, thử từng mức nguyên liệu, rồi mời họ dùng thử. Chỉnh tới khi có người chịu bỏ tiền ra mua.', 'Bàn thử nghiệm và cây phát minh'],
@@ -244,15 +247,17 @@ if (LINK_TAI) { document.querySelectorAll('[data-tai]').forEach(a => { a.href = 
 
 // bốn mùa: tự đổi khi đang nhìn thấy, dừng khi người xem tự chọn
 const box = $('the-gioi'); box.insertAdjacentHTML('afterbegin', MUA.map(([i, n]) => `<img class="s" src="img/${i}.webp" alt="Cối xay bên sông, mùa ${n.toLowerCase()}">`).join('')); const im = [...box.querySelectorAll('img')];
-$('tabs').innerHTML = MUA.map(m => `<button>${m[1]}</button>`).join(''); const tb = [...$('tabs').children]; let cur = 0, tay = calm, thay = false;
+$('tabs').innerHTML = MUA.map(m => `<button>${m[1]}</button>`).join(''); const tb = [...$('tabs').children]; let cur = 0, tay = false, thay = false;
 const mua = n => { cur = n; im.forEach((e, k) => e.classList.toggle('on', k === n)); tb.forEach((e, k) => e.setAttribute('aria-pressed', k === n)); $('mua-chu').textContent = MUA[n][2]; };
-tb.forEach((e, k) => e.onclick = () => { tay = true; mua(k); }); mua(0); setInterval(() => { if (!tay && thay && !document.hidden) mua((cur + 1) % 4); }, 4200);
+tb.forEach((e, k) => e.onclick = () => { tay = true; mua(k); }); mua(0); setInterval(() => { if (!calm && !tay && thay && !document.hidden) mua((cur + 1) % 4); }, 4200);
 const xem = new IntersectionObserver(l => { thay = l[0].isIntersecting; }, { threshold: 0.4 }); xem.observe(box);
 
 const keo = $('keo'), kv = () => keo.parentElement.style.setProperty('--x', keo.value + '%'); keo.oninput = kv; kv();
 
 // phim chỉ chạy khi nằm trong tầm mắt
-const phim = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting && !calm) e.target.play().catch(() => {}); else e.target.pause(); }), { threshold: 0.15 }); document.querySelectorAll('video').forEach(v => phim.observe(v));
+const phim = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting && !calm) e.target.play().catch(() => {}); else e.target.pause(); }), { threshold: 0.15 }); 
+const dong = $('dong'), hieuUng = () => { document.documentElement.classList.toggle('tinh', calm); dong.innerHTML = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="' + (calm ? 'M4 2l12 7-12 7z' : 'M3 2h4v14H3zM11 2h4v14h-4z') + '"/></svg>'; dong.title = calm ? 'Bật hiệu ứng động' : 'Tắt hiệu ứng động'; dong.setAttribute('aria-label', dong.title); document.querySelectorAll('video').forEach(v => { phim.unobserve(v); if (calm) v.pause(); phim.observe(v); }); };
+dong.onclick = () => { calm = !calm; nho.ghi(calm ? '1' : '0'); hieuUng(); }; hieuUng();
 
 const rail = $('rail'), di = d => rail.scrollBy({ left: d * rail.clientWidth * 0.7, behavior: calm ? 'auto' : 'smooth' }); $('lui').onclick = () => di(-1); $('toi').onclick = () => di(1);
 rail.onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); di(d); } };
