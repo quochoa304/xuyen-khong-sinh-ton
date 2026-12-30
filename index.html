@@ -54,7 +54,7 @@ header>div{padding:110px var(--pad) clamp(48px,8vh,96px);width:100%}
 h1{font-size:clamp(50px,8.2vw,112px);line-height:1;text-shadow:0 3px 0 #2a0709}
 h1 span{display:block;font-size:.42em;line-height:1.3;margin-top:.3em}
 header p{font-size:clamp(17px,1.5vw,20px);max-width:34em;margin:20px 0 30px}
-.row{display:flex;flex-wrap:wrap;gap:14px}
+header p.ghi{font-size:15px;max-width:none;margin:14px 0 0}.row{display:flex;flex-wrap:wrap;gap:14px}
 
 .story{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:center}
 .story p+p{margin-top:16px}.story h2{margin-bottom:22px}
@@ -140,7 +140,7 @@ html:not(.tinh) .last>img{animation:d linear both;animation-timeline:view()}@key
   <div><div class="in">
     <h1>Xuyên Không Sinh Tồn <span>Khởi Nghiệp Cổ Đại</span></h1>
     <p>Bạn tỉnh dậy bên một dòng sông lạ, trong túi có mười đồng xu. Quanh đây chưa ai biết xà phòng, giấy trắng hay cối xay nước. Bạn thì biết.</p>
-    <div class="row"><a class="btn" data-tai hidden>Tải game cho Windows</a><a class="btn" data-xem href="#choi">Xem lối chơi</a><a class="btn alt" href="#anh">Ngắm hình ảnh</a></div>
+    <div class="row"><a class="btn" data-choi href="choi/">Chơi ngay</a><a class="btn alt" data-tai hidden>Tải game cho Windows</a><a class="btn alt" data-xem href="#choi">Xem lối chơi</a></div><p class="ghi" data-choi>Chơi miễn phí trên trình duyệt, không cần cài. Lần đầu tải khoảng 55 MB.</p>
   </div></div>
 </header>
 
@@ -200,9 +200,9 @@ html:not(.tinh) .last>img{animation:d linear both;animation-timeline:view()}@key
 <section class="last" id="tai">
   <img src="img/nha-mon-tuyet.webp" alt="" loading="lazy">
   <div class="in"><h2>Mười đồng xu. Bạn sẽ bắt đầu từ đâu?</h2>
-    <p id="tai-chu">Bản 1.4 đang ở giai đoạn thử nghiệm trên Windows.</p>
-    <div class="row"><a class="btn" data-tai hidden>Tải game cho Windows</a><a class="btn alt" href="#dau">Về đầu trang</a></div>
-    <dl class="spec"><div><dt>Nền tảng</dt><dd>Windows 10, 11 (64-bit)</dd></div><div><dt>Kết nối</dt><dd>Chơi không cần Internet</dd></div><div><dt>Ngôn ngữ</dt><dd>Tiếng Việt</dd></div><div><dt>Điều khiển</dt><dd>Chuột và bàn phím</dd></div></dl>
+    <p id="tai-chu">Bản 1.4 thử nghiệm chơi được ngay trên trình duyệt. Hành trình tự lưu trong máy bạn, xóa dữ liệu trình duyệt là mất, nên hãy xuất tệp lưu để giữ.</p>
+    <div class="row"><a class="btn" data-choi href="choi/">Chơi ngay</a><a class="btn alt" data-tai hidden>Tải game cho Windows</a><a class="btn alt" href="#dau">Về đầu trang</a></div>
+    <dl class="spec"><div><dt>Nền tảng</dt><dd>Chrome, Edge trên máy tính</dd></div><div><dt>Kết nối</dt><dd>Chỉ cần mạng cho lần tải đầu</dd></div><div><dt>Ngôn ngữ</dt><dd>Tiếng Việt</dd></div><div><dt>Điều khiển</dt><dd>Chuột và bàn phím</dd></div></dl>
   </div>
 </section>
 <footer><div class="in"><span>Xuyên Không Sinh Tồn: Khởi Nghiệp Cổ Đại</span><span>Mọi hình ảnh và phim trên trang đều lấy từ bản 1.4 thử nghiệm.</span></div></footer>
@@ -243,7 +243,7 @@ $('gal').innerHTML = ANH.map(([i, t]) => `<button data-to="${i}" data-ten="${t}"
 $('ch').innerHTML = CHUONG.map(([n, t]) => `<li><b>${n}</b><span>${t}</span></li>`).join('');
 $('end').innerHTML = KET.map(([n, t]) => `<li><b>${n}</b>${t}</li>`).join('');
 
-if (LINK_TAI) { document.querySelectorAll('[data-tai]').forEach(a => { a.href = LINK_TAI; a.hidden = false; }); document.querySelector('[data-xem]').classList.add('alt'); }
+if (LINK_TAI) { document.querySelectorAll('[data-tai]').forEach(a => { a.href = LINK_TAI; a.hidden = false; }); }
 
 // bốn mùa: tự đổi khi đang nhìn thấy, dừng khi người xem tự chọn
 const box = $('the-gioi'); box.insertAdjacentHTML('afterbegin', MUA.map(([i, n]) => `<img class="s" src="img/${i}.webp" alt="Cối xay bên sông, mùa ${n.toLowerCase()}">`).join('')); const im = [...box.querySelectorAll('img')];
@@ -267,6 +267,8 @@ const mo = n => { k = (n + L.length) % L.length; $('to').src = `img/${L[k].datas
 L.forEach((b, n) => b.onclick = () => mo(n)); $('truoc').onclick = () => mo(k - 1); $('sau').onclick = () => mo(k + 1); $('dong-lai').onclick = () => hop.close(); hop.onclick = e => { if (e.target === hop) hop.close(); };
 hop.onkeydown = e => { if (e.key === 'ArrowLeft') mo(k - 1); if (e.key === 'ArrowRight') mo(k + 1); };
 
+// bản artifact không kèm game, nên nút chơi mở trang công khai
+if (!/github\.io$|^127\.0\.0\.1$|^localhost$/.test(location.hostname)) document.querySelectorAll('a[data-choi]').forEach(a => { a.href = 'https://quochoa304.github.io/xuyen-khong-sinh-ton/choi/'; });
 const top = () => $('nav').classList.toggle('on', scrollY > 80); addEventListener('scroll', top, { passive: true }); top();
 }
 </script>
